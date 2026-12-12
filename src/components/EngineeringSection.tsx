@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Wind, Zap, Cpu } from 'lucide-react';
+import { Wind, Zap, Cpu, Maximize2 } from 'lucide-react';
 import { MOTION_EASE } from '../motion/config';
 import {
   AccentLine,
@@ -10,6 +10,7 @@ import {
   SplitTextReveal,
   TiltCard3D,
 } from './motion/MotionPrimitives';
+import { useImageModal } from './ImageModalProvider';
 import x1AeroDetail from '../assets/images/x1-aero-detail.jpg';
 import brandIntroImg from '../assets/images/brand-intro.jpg';
 import x1Interior from '../assets/images/x1-interior.jpg';
@@ -58,6 +59,7 @@ export const EngineeringSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const progressRailRef = useRef<HTMLDivElement>(null);
   const stageCardsRef = useRef<HTMLDivElement>(null);
+  const { openImage } = useImageModal();
 
   useEffect(() => {
     if (prefersReduced) return;
@@ -127,9 +129,24 @@ export const EngineeringSection: React.FC = () => {
         </div>
 
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Editorial Stage Visual */}
+          {/* Editorial Stage Visual — Clickable to enlarge + pop-up hover */}
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-[#292D33] bg-[#08090B]">
+            <motion.button
+              type="button"
+              whileHover={prefersReduced ? undefined : { y: -10, scale: 1.02 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+              onClick={() =>
+                openImage({
+                  src: activePillar.image,
+                  alt: activePillar.imageAlt,
+                  title: `Stage ${activePillar.index} — ${activePillar.title}`,
+                  subtitle: activePillar.telemetry,
+                  caption: activePillar.description,
+                })
+              }
+              aria-label={`Enlarge ${activePillar.title} studio visual`}
+              className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-sm border border-[#292D33] bg-[#08090B] text-left transition-all duration-300 hover:border-[#3B82F6] hover:shadow-[0_32px_68px_-14px_rgba(0,0,0,0.95),0_0_40px_-8px_rgba(59,130,246,0.35)]"
+            >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activePillar.index}
@@ -147,7 +164,7 @@ export const EngineeringSection: React.FC = () => {
                     src={activePillar.image}
                     alt={activePillar.imageAlt}
                     loading="lazy"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </motion.div>
               </AnimatePresence>
@@ -162,9 +179,15 @@ export const EngineeringSection: React.FC = () => {
                 <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#9CA3AF]">
                   Kinetix Engineering Lab
                 </span>
-                <span className="rounded-sm border border-[#3B82F6]/40 bg-[#08090B]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#3B82F6]">
-                  Stage {activePillar.index}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#292D33] bg-[#08090B]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#E8EAED] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <Maximize2 className="h-3 w-3 text-[#3B82F6]" />
+                    Expand
+                  </span>
+                  <span className="rounded-sm border border-[#3B82F6]/40 bg-[#08090B]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#3B82F6]">
+                    Stage {activePillar.index}
+                  </span>
+                </div>
               </div>
 
               {/* Bottom Stage Readout */}
@@ -176,12 +199,11 @@ export const EngineeringSection: React.FC = () => {
                   {activePillar.telemetry}
                 </span>
               </div>
-            </div>
+            </motion.button>
           </div>
 
           {/* Connected Scroll-Animated Pillar Timeline */}
           <div ref={stageCardsRef} className="relative lg:col-span-6">
-            {/* Vertical GSAP Progress Conduit */}
             <div
               aria-hidden="true"
               className="absolute bottom-6 left-4 top-6 hidden w-px bg-[#292D33] sm:block"
@@ -198,23 +220,27 @@ export const EngineeringSection: React.FC = () => {
                 const isActive = idx === activeStage;
 
                 return (
-                  <TiltCard3D key={pillar.index} maxTilt={3.5}>
+                  <TiltCard3D key={pillar.index} maxTilt={4.5}>
                     <motion.article
                       onClick={() => setActiveStage(idx)}
                       onMouseEnter={() => setActiveStage(idx)}
-                      whileHover={prefersReduced ? undefined : { x: 4 }}
-                      transition={{ duration: 0.25, ease: MOTION_EASE.precision }}
-                      className={`eng-pillar-card group relative cursor-pointer overflow-hidden rounded-sm border p-7 transition-colors duration-300 ${
+                      whileHover={
+                        prefersReduced
+                          ? undefined
+                          : { y: -8, x: 6, scale: 1.025 }
+                      }
+                      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                      className={`eng-pillar-card group relative cursor-pointer overflow-hidden rounded-sm border p-7 transition-all duration-300 ${
                         isActive
-                          ? 'border-[#3B82F6] bg-[#181B20]'
-                          : 'border-[#292D33] bg-[#181B20]/70 hover:border-[#3B82F6]/60'
+                          ? 'border-[#3B82F6] bg-[#181B20] shadow-[0_24px_50px_-12px_rgba(0,0,0,0.92),0_0_32px_-8px_rgba(59,130,246,0.32)]'
+                          : 'border-[#292D33] bg-[#181B20]/70 hover:border-[#3B82F6] hover:shadow-[0_24px_50px_-12px_rgba(0,0,0,0.9),0_0_28px_-8px_rgba(59,130,246,0.25)]'
                       }`}
                     >
                       <span
                         aria-hidden="true"
                         className={`hidden sm:block absolute -left-[34px] top-9 h-3 w-3 rounded-full border transition-colors ${
                           isActive
-                            ? 'border-[#3B82F6] bg-[#3B82F6]'
+                            ? 'border-[#3B82F6] bg-[#3B82F6] shadow-[0_0_12px_rgba(59,130,246,0.8)]'
                             : 'border-[#292D33] bg-[#08090B]'
                         }`}
                       />
@@ -238,9 +264,9 @@ export const EngineeringSection: React.FC = () => {
                         </div>
 
                         <div
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border transition-colors ${
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border transition-all duration-300 ${
                             isActive
-                              ? 'border-[#3B82F6]/60 bg-[#3B82F6]/15 text-[#3B82F6]'
+                              ? 'border-[#3B82F6]/60 bg-[#3B82F6]/15 text-[#3B82F6] shadow-[0_0_18px_rgba(59,130,246,0.3)]'
                               : 'border-[#292D33] bg-[#111317] text-[#E8EAED]'
                           }`}
                         >

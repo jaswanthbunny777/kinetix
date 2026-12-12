@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Maximize2, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { BRAND_IMAGES, VEHICLES, getVehicleBySlug } from '../data/vehicles';
 import { MOTION_EASE, MOTION_VIEWPORT } from '../motion/config';
 import {
@@ -21,6 +21,7 @@ import {
   type HeroScrollSequenceHandle,
 } from '../components/HeroScrollSequence';
 import { useSmoothScroll } from '../components/motion/SmoothScrollProvider';
+import { useImageModal } from '../components/ImageModalProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,6 +29,7 @@ export const HomePage: React.FC = () => {
   const prefersReduced = useReducedMotion();
   const location = useLocation();
   const { scrollTo } = useSmoothScroll();
+  const { openImage } = useImageModal();
 
   const [showAeroVectors, setShowAeroVectors] = useState(false);
 
@@ -391,16 +393,46 @@ export const HomePage: React.FC = () => {
             <div className="lg:col-span-7">
               <div
                 ref={manifestoImgWrapRef}
-                className="relative overflow-hidden rounded-sm border border-[#292D33] bg-[#111317]"
+                onClick={() =>
+                  openImage({
+                    src: BRAND_IMAGES.brandIntro,
+                    alt: 'Sculpted dark silhouette of a Kinetix electric hypercar emerging from shadow',
+                    title: 'Kinetix Design Studio',
+                    subtitle: '01 // Silhouette Study',
+                    caption:
+                      'At Kinetix Motors, performance is engineered through precision, innovation, and an obsession with every detail.',
+                  })
+                }
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openImage({
+                      src: BRAND_IMAGES.brandIntro,
+                      alt: 'Sculpted dark silhouette of a Kinetix electric hypercar emerging from shadow',
+                      title: 'Kinetix Design Studio',
+                      subtitle: '01 // Silhouette Study',
+                      caption:
+                        'At Kinetix Motors, performance is engineered through precision, innovation, and an obsession with every detail.',
+                    });
+                  }
+                }}
+                aria-label="Enlarge Kinetix Design Studio silhouette image"
+                className="group relative cursor-zoom-in overflow-hidden rounded-sm border border-[#292D33] bg-[#111317] transition-all duration-300 hover:-translate-y-2.5 hover:scale-[1.015] hover:border-[#3B82F6] hover:shadow-[0_34px_75px_-14px_rgba(0,0,0,0.96),0_0_42px_-8px_rgba(59,130,246,0.34)]"
               >
-                <div ref={manifestoImgRef} className="aspect-[16/10] w-full">
+                <div ref={manifestoImgRef} className="aspect-[16/10] w-full overflow-hidden">
                   <SafeImage
                     src={BRAND_IMAGES.brandIntro}
                     alt="Sculpted dark silhouette of a Kinetix electric hypercar emerging from shadow"
                     loading="lazy"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
+                <span className="pointer-events-none absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-sm border border-[#292D33] bg-[#08090B]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#E8EAED] opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
+                  <Maximize2 className="h-3 w-3 text-[#3B82F6]" />
+                  Expand
+                </span>
                 <div className="pointer-events-none absolute inset-x-5 bottom-5 flex items-center justify-between border-t border-[#292D33]/80 pt-3">
                   <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9CA3AF]">
                     Kinetix Design Studio
@@ -469,16 +501,45 @@ export const HomePage: React.FC = () => {
 
           <div
             ref={featuredStageRef}
-            className="group relative overflow-hidden rounded-sm border border-[#292D33] bg-[#08090B]"
+            onClick={() =>
+              openImage({
+                src: flagship.heroImage,
+                alt: 'Kinetix X1 flagship electric hypercar in Obsidian Carbon',
+                title: flagship.name,
+                subtitle: flagship.category,
+                caption: flagship.shortDescription,
+              })
+            }
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openImage({
+                  src: flagship.heroImage,
+                  alt: 'Kinetix X1 flagship electric hypercar in Obsidian Carbon',
+                  title: flagship.name,
+                  subtitle: flagship.category,
+                  caption: flagship.shortDescription,
+                });
+              }
+            }}
+            aria-label="Enlarge Kinetix X1 flagship photograph"
+            className="group relative cursor-zoom-in overflow-hidden rounded-sm border border-[#292D33] bg-[#08090B] transition-all duration-300 hover:-translate-y-2 hover:border-[#3B82F6] hover:shadow-[0_36px_80px_-14px_rgba(0,0,0,0.96),0_0_44px_-8px_rgba(59,130,246,0.36)]"
           >
             <div className="aspect-[16/9] w-full overflow-hidden">
               <SafeImage
                 src={flagship.heroImage}
                 alt="Kinetix X1 flagship electric hypercar in Obsidian Carbon"
                 loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
+                className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.06]"
               />
             </div>
+
+            <span className="pointer-events-none absolute right-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-sm border border-[#292D33] bg-[#08090B]/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#E8EAED] opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
+              <Maximize2 className="h-3.5 w-3.5 text-[#3B82F6]" />
+              Click To Enlarge
+            </span>
 
             <div
               aria-hidden="true"
@@ -559,11 +620,13 @@ export const HomePage: React.FC = () => {
                 decimals: 0,
               },
             ].map((spec) => (
-              <div
+              <motion.div
                 key={spec.label}
-                className="rounded-sm border border-[#292D33] bg-[#181B20] p-6"
+                whileHover={prefersReduced ? undefined : { y: -10, scale: 1.04 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                className="group rounded-sm border border-[#292D33] bg-[#181B20] p-6 transition-all duration-300 hover:border-[#3B82F6] hover:shadow-[0_24px_50px_-12px_rgba(0,0,0,0.95),0_0_30px_-8px_rgba(59,130,246,0.32)]"
               >
-                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9CA3AF]">
+                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9CA3AF] transition-colors group-hover:text-[#3B82F6]">
                   {spec.label}
                 </div>
                 <div className="mt-2 font-display text-2xl font-semibold text-[#E8EAED] sm:text-3xl">
@@ -573,10 +636,11 @@ export const HomePage: React.FC = () => {
                     suffix={spec.suffix}
                   />
                 </div>
-              </div>
+                <div className="mt-3 h-px w-8 bg-[#3B82F6]/60 transition-all duration-300 group-hover:w-full group-hover:bg-[#3B82F6]" />
+              </motion.div>
             ))}
 
-            <div className="col-span-2 flex items-center justify-center rounded-sm border border-[#292D33] bg-[#181B20] p-6 lg:col-span-1">
+            <div className="col-span-2 flex items-center justify-center rounded-sm border border-[#292D33] bg-[#181B20] p-6 transition-all duration-300 hover:-translate-y-2 hover:border-[#3B82F6] hover:shadow-[0_24px_50px_-12px_rgba(0,0,0,0.95),0_0_30px_-8px_rgba(59,130,246,0.32)] lg:col-span-1">
               <ActionButton to="/vehicles/x1" variant="primary" className="w-full">
                 Explore X1
               </ActionButton>
@@ -616,7 +680,7 @@ export const HomePage: React.FC = () => {
             <SectionReveal delay={0.12}>
               <Link
                 to="/compare"
-                className="group inline-flex items-center gap-2.5 rounded-sm border border-[#292D33] bg-[#111317] px-5 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#E8EAED] transition-colors hover:border-[#3B82F6]"
+                className="group inline-flex items-center gap-2.5 rounded-sm border border-[#292D33] bg-[#111317] px-5 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#E8EAED] transition-all duration-300 hover:-translate-y-1.5 hover:scale-[1.03] hover:border-[#3B82F6] hover:shadow-[0_18px_38px_-8px_rgba(0,0,0,0.92),0_0_26px_-6px_rgba(59,130,246,0.35)]"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5 text-[#3B82F6]" />
                 <span>Compare All Models</span>

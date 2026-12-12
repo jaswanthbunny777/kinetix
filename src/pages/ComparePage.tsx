@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Maximize2 } from 'lucide-react';
 import { VEHICLES, type VehicleSlug } from '../data/vehicles';
 import {
   MOTION_EASE,
@@ -18,6 +18,7 @@ import {
   TiltCard3D,
 } from '../components/motion/MotionPrimitives';
 import { ActionButton } from '../components/ActionButton';
+import { useImageModal } from '../components/ImageModalProvider';
 
 interface MetricRow {
   label: string;
@@ -71,6 +72,7 @@ export const ComparePage: React.FC = () => {
   const prefersReduced = useReducedMotion();
   const [highlightMode, setHighlightMode] = useState<'all' | 'leaders'>('all');
   const [focusedModel, setFocusedModel] = useState<VehicleSlug | null>(null);
+  const { openImage } = useImageModal();
 
   const getBarWidthPercent = (row: MetricRow, rawVal: number): number => {
     if (row.lowerIsBetter) {
@@ -157,27 +159,46 @@ export const ComparePage: React.FC = () => {
           {VEHICLES.map((vehicle) => {
             const isFocused = focusedModel === vehicle.slug;
             return (
-              <TiltCard3D key={vehicle.slug} maxTilt={4.5}>
+              <TiltCard3D key={vehicle.slug} maxTilt={5.5}>
                 <motion.div
                   variants={prefersReduced ? undefined : fadeUpVariants}
+                  whileHover={prefersReduced ? undefined : { y: -12, scale: 1.03 }}
+                  transition={{ type: 'spring', stiffness: 280, damping: 20 }}
                   onClick={() =>
                     setFocusedModel((prev) =>
                       prev === vehicle.slug ? null : vehicle.slug
                     )
                   }
-                  className={`group cursor-pointer overflow-hidden rounded-sm border transition-colors ${
+                  className={`group relative cursor-pointer overflow-hidden rounded-sm border transition-all duration-300 ${
                     isFocused
-                      ? 'border-[#3B82F6] bg-[#181B20]'
-                      : 'border-[#292D33] bg-[#181B20] hover:border-[#3B82F6]/60'
+                      ? 'border-[#3B82F6] bg-[#181B20] shadow-[0_30px_65px_-12px_rgba(0,0,0,0.95),0_0_38px_-8px_rgba(59,130,246,0.4)]'
+                      : 'border-[#292D33] bg-[#181B20] hover:border-[#3B82F6] hover:shadow-[0_30px_65px_-12px_rgba(0,0,0,0.95),0_0_36px_-8px_rgba(59,130,246,0.34)]'
                   }`}
                 >
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#111317]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111317]">
                     <SafeImage
                       src={vehicle.heroImage}
                       alt={`${vehicle.name} — ${vehicle.category}`}
                       loading="eager"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openImage({
+                          src: vehicle.heroImage,
+                          alt: `${vehicle.name} — ${vehicle.category}`,
+                          title: vehicle.name,
+                          subtitle: vehicle.category,
+                          caption: vehicle.shortDescription,
+                        });
+                      }}
+                      aria-label={`Enlarge ${vehicle.name} image`}
+                      className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-sm border border-[#292D33] bg-[#08090B]/85 text-[#E8EAED] opacity-0 backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:border-[#3B82F6] hover:text-[#3B82F6] group-hover:opacity-100"
+                    >
+                      <Maximize2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                   <div className="p-6">
                     <div className="flex items-center justify-between">

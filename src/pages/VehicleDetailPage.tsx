@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowLeft, ArrowUpRight, Check, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, Maximize2, SlidersHorizontal } from 'lucide-react';
 import { VEHICLES, getVehicleBySlug } from '../data/vehicles';
 import {
   MOTION_EASE,
@@ -21,6 +21,7 @@ import {
 } from '../components/motion/MotionPrimitives';
 import { ActionButton } from '../components/ActionButton';
 import { VehicleGallery } from '../components/VehicleGallery';
+import { useImageModal } from '../components/ImageModalProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,6 +29,7 @@ export const VehicleDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const vehicle = getVehicleBySlug(slug);
   const prefersReduced = useReducedMotion();
+  const { openImage } = useImageModal();
 
   const heroRef = useRef<HTMLElement>(null);
   const heroMediaRef = useRef<HTMLDivElement>(null);
@@ -246,7 +248,22 @@ export const VehicleDetailPage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-[#292D33] bg-[#08090B]">
+              <motion.button
+                type="button"
+                whileHover={prefersReduced ? undefined : { y: -10, scale: 1.02 }}
+                transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+                onClick={() =>
+                  openImage({
+                    src: activeColor.image,
+                    alt: activeColor.alt,
+                    title: `${vehicle.name} — ${activeColor.name}`,
+                    subtitle: activeColor.finishType,
+                    caption: vehicle.heroDescription,
+                  })
+                }
+                aria-label={`Enlarge ${vehicle.name} in ${activeColor.name}`}
+                className="group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden rounded-sm border border-[#292D33] bg-[#08090B] text-left transition-all duration-300 hover:border-[#3B82F6] hover:shadow-[0_32px_70px_-14px_rgba(0,0,0,0.95),0_0_40px_-8px_rgba(59,130,246,0.35)]"
+              >
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`preview-${activeColor.id}`}
@@ -272,10 +289,15 @@ export const VehicleDetailPage: React.FC = () => {
                       src={activeColor.image}
                       alt={activeColor.alt}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                   </motion.div>
                 </AnimatePresence>
+
+                <span className="pointer-events-none absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-sm border border-[#292D33] bg-[#08090B]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#E8EAED] opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
+                  <Maximize2 className="h-3 w-3 text-[#3B82F6]" />
+                  Expand
+                </span>
 
                 <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-sm border border-[#292D33]/80 bg-[#08090B]/80 px-4 py-2.5 backdrop-blur-md">
                   <span className="font-display text-xs uppercase tracking-[0.18em] text-[#E8EAED]">
@@ -285,7 +307,7 @@ export const VehicleDetailPage: React.FC = () => {
                     {activeColor.finishType}
                   </span>
                 </div>
-              </div>
+              </motion.button>
             </div>
           </div>
         </div>
@@ -350,9 +372,11 @@ export const VehicleDetailPage: React.FC = () => {
               <motion.div
                 key={spec.label}
                 variants={prefersReduced ? undefined : fadeUpVariants}
-                className="rounded-sm border border-[#292D33] bg-[#181B20] p-7"
+                whileHover={prefersReduced ? undefined : { y: -10, scale: 1.04 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                className="group rounded-sm border border-[#292D33] bg-[#181B20] p-7 transition-all duration-300 hover:border-[#3B82F6] hover:shadow-[0_26px_55px_-12px_rgba(0,0,0,0.95),0_0_32px_-8px_rgba(59,130,246,0.34)]"
               >
-                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9CA3AF]">
+                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9CA3AF] transition-colors group-hover:text-[#3B82F6]">
                   {spec.label}
                 </div>
                 <div className="mt-3 font-display text-4xl font-semibold text-[#E8EAED]">
@@ -362,7 +386,7 @@ export const VehicleDetailPage: React.FC = () => {
                     suffix={spec.suffix}
                   />
                 </div>
-                <div className="mt-3 h-px w-10 bg-[#3B82F6]" />
+                <div className="mt-3 h-px w-10 bg-[#3B82F6] transition-all duration-300 group-hover:w-full" />
               </motion.div>
             ))}
           </motion.div>
@@ -422,10 +446,12 @@ export const VehicleDetailPage: React.FC = () => {
             className="grid gap-6 md:grid-cols-3"
           >
             {vehicle.highlights.map((item) => (
-              <TiltCard3D key={item.code} maxTilt={4.5}>
+              <TiltCard3D key={item.code} maxTilt={5}>
                 <motion.article
                   variants={prefersReduced ? undefined : fadeUpVariants}
-                  className="flex h-full flex-col justify-between rounded-sm border border-[#292D33] bg-[#181B20] p-8 transition-colors hover:border-[#3B82F6]/60"
+                  whileHover={prefersReduced ? undefined : { y: -12, scale: 1.03 }}
+                  transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+                  className="flex h-full flex-col justify-between rounded-sm border border-[#292D33] bg-[#181B20] p-8 transition-all duration-300 hover:border-[#3B82F6] hover:shadow-[0_30px_65px_-12px_rgba(0,0,0,0.95),0_0_36px_-8px_rgba(59,130,246,0.34)]"
                 >
                   <div>
                     <span className="font-mono text-xs tracking-[0.24em] text-[#3B82F6]">
@@ -527,10 +553,10 @@ export const VehicleDetailPage: React.FC = () => {
 
           <div className="grid gap-6 md:grid-cols-2">
             {relatedVehicles.map((rel) => (
-              <TiltCard3D key={rel.slug} maxTilt={3.5}>
+              <TiltCard3D key={rel.slug} maxTilt={4.5}>
                 <Link
                   to={`/vehicles/${rel.slug}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-sm border border-[#292D33] bg-[#181B20] transition-colors hover:border-[#3B82F6]/70 sm:flex-row"
+                  className="group flex h-full flex-col overflow-hidden rounded-sm border border-[#292D33] bg-[#181B20] transition-all duration-300 hover:-translate-y-2.5 hover:scale-[1.02] hover:border-[#3B82F6] hover:shadow-[0_28px_60px_-12px_rgba(0,0,0,0.95),0_0_36px_-8px_rgba(59,130,246,0.34)] sm:flex-row"
                 >
                   <div className="aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#111317] sm:w-52">
                     <SafeImage

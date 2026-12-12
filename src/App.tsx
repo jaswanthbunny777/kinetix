@@ -12,6 +12,7 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { SmoothScrollProvider } from './components/motion/SmoothScrollProvider';
+import { ImageModalProvider } from './components/ImageModalProvider';
 import { HomePage } from './pages/HomePage';
 
 const VehicleDetailPage = lazy(() =>
@@ -107,10 +108,12 @@ export const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScrollProvider>
-        <BrowserRouter>
-          <LoadingScreen isVisible={showLoader} onComplete={handleLoaderComplete} />
-          <AnimatedRoutes />
-        </BrowserRouter>
+        <ImageModalProvider>
+          <BrowserRouter>
+            <LoadingScreen isVisible={showLoader} onComplete={handleLoaderComplete} />
+            <AnimatedRoutes />
+          </BrowserRouter>
+        </ImageModalProvider>
       </SmoothScrollProvider>
     </MotionConfig>
   );

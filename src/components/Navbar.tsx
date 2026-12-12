@@ -63,6 +63,18 @@ export const Navbar: React.FC = () => {
     };
   }, [mobileOpen]);
 
+  const handleGoHome = (e?: React.MouseEvent) => {
+    setMobileOpen(false);
+    setVehiclesMenuOpen(false);
+    if (location.pathname === '/') {
+      e?.preventDefault();
+      if (location.hash) {
+        navigate('/');
+      }
+      scrollTo(0);
+    }
+  };
+
   const handleSectionLink = (sectionId: string) => {
     setMobileOpen(false);
     setVehiclesMenuOpen(false);
@@ -89,19 +101,29 @@ export const Navbar: React.FC = () => {
         aria-label="Primary navigation"
         className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10"
       >
-        <Link
-          to="/"
-          className="relative z-10 rounded-sm focus-visible:outline-[#3B82F6]"
-          aria-label="Kinetix Motors Home"
+        {/* Clicking Logo navigates cleanly to Home Screen top */}
+        <motion.div
+          whileHover={prefersReduced ? undefined : { scale: 1.05, y: -2 }}
+          whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+          className="relative z-10"
         >
-          <BrandMark />
-        </Link>
+          <Link
+            to="/"
+            onClick={handleGoHome}
+            className="block rounded-sm py-1 pr-2 transition-all duration-300 hover:drop-shadow-[0_0_14px_rgba(59,130,246,0.5)] focus-visible:outline-[#3B82F6]"
+            aria-label="Kinetix Motors Home"
+          >
+            <BrandMark />
+          </Link>
+        </motion.div>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8 lg:gap-10">
           <NavLinkItem
             label="Home"
             to="/"
+            onClick={handleGoHome}
             active={location.pathname === '/' && !location.hash}
           />
 
@@ -115,7 +137,7 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => handleSectionLink('vehicles')}
               aria-expanded={vehiclesMenuOpen}
-              className={`group relative inline-flex items-center gap-1.5 py-2 text-xs font-medium uppercase tracking-[0.2em] transition-colors ${
+              className={`group relative inline-flex items-center gap-1.5 py-2 text-xs font-medium uppercase tracking-[0.2em] transition-all duration-300 hover:-translate-y-0.5 hover:drop-shadow-[0_4px_12px_rgba(59,130,246,0.35)] ${
                 location.pathname.startsWith('/vehicles')
                   ? 'text-[#E8EAED]'
                   : 'text-[#9CA3AF] hover:text-[#E8EAED]'
@@ -139,21 +161,25 @@ export const Navbar: React.FC = () => {
             <AnimatePresence>
               {vehiclesMenuOpen && (
                 <motion.div
-                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                  transition={{ duration: 0.22, ease: MOTION_EASE.precision }}
+                  initial={
+                    prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14, scale: 0.96 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={
+                    prefersReduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }
+                  }
+                  transition={{ type: 'spring', stiffness: 320, damping: 24 }}
                   className="absolute left-1/2 top-full pt-3 -translate-x-1/2 w-80"
                 >
-                  <div className="rounded-sm border border-[#292D33] bg-[#111317]/98 p-2 shadow-2xl backdrop-blur-xl">
+                  <div className="rounded-sm border border-[#292D33] bg-[#111317]/98 p-2 shadow-[0_26px_60px_-12px_rgba(0,0,0,0.95),0_0_32px_-8px_rgba(59,130,246,0.28)] backdrop-blur-xl">
                     {VEHICLE_LINKS.map((vehicle) => (
                       <Link
                         key={vehicle.path}
                         to={vehicle.path}
-                        className="group flex items-center justify-between rounded-sm px-4 py-3 transition-colors hover:bg-[#181B20]"
+                        className="group flex items-center justify-between rounded-sm border border-transparent px-4 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3B82F6]/50 hover:bg-[#181B20] hover:shadow-[0_10px_25px_-6px_rgba(0,0,0,0.85)]"
                       >
                         <div>
-                          <div className="font-display text-xs font-semibold tracking-[0.18em] text-[#E8EAED] group-hover:text-[#3B82F6] transition-colors">
+                          <div className="font-display text-xs font-semibold tracking-[0.18em] text-[#E8EAED] transition-colors group-hover:text-[#3B82F6]">
                             {vehicle.name}
                           </div>
                           <div className="mt-0.5 text-[11px] text-[#9CA3AF]">
@@ -164,7 +190,7 @@ export const Navbar: React.FC = () => {
                           <span className="font-mono text-[10px] text-[#9CA3AF]">
                             {vehicle.spec}
                           </span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#9CA3AF] group-hover:text-[#3B82F6] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                          <ArrowUpRight className="h-3.5 w-3.5 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#3B82F6]" />
                         </div>
                       </Link>
                     ))}
@@ -177,7 +203,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => handleSectionLink('engineering')}
-            className="group relative py-2 text-xs font-medium uppercase tracking-[0.2em] text-[#9CA3AF] transition-colors hover:text-[#E8EAED]"
+            className="group relative py-2 text-xs font-medium uppercase tracking-[0.2em] text-[#9CA3AF] transition-all duration-300 hover:-translate-y-0.5 hover:text-[#E8EAED] hover:drop-shadow-[0_4px_12px_rgba(59,130,246,0.35)]"
           >
             <span>Engineering</span>
             <span className="absolute bottom-0 left-0 h-[1.5px] w-0 bg-[#3B82F6] transition-all duration-300 group-hover:w-full" />
@@ -197,15 +223,24 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Desktop Right CTA */}
-        <div className="hidden md:flex items-center">
+        <motion.div
+          whileHover={prefersReduced ? undefined : { y: -3, scale: 1.04 }}
+          whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+          className="hidden md:flex items-center"
+        >
           <Link
             to="/contact"
-            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-sm border border-[#292D33] bg-[#111317]/80 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#E8EAED] transition-colors hover:border-[#3B82F6]"
+            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-sm border border-[#292D33] bg-[#111317]/90 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#E8EAED] transition-all duration-300 hover:border-[#3B82F6] hover:shadow-[0_14px_30px_-6px_rgba(59,130,246,0.45)]"
           >
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 origin-left scale-x-0 bg-[#3B82F6]/20 transition-transform duration-300 group-hover:scale-x-100"
+            />
             <span className="relative z-10">Private Enquiry</span>
             <ArrowUpRight className="relative z-10 h-3.5 w-3.5 text-[#3B82F6] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
-        </div>
+        </motion.div>
 
         {/* Mobile Hamburger */}
         <button
@@ -213,7 +248,7 @@ export const Navbar: React.FC = () => {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-sm border border-[#292D33] bg-[#111317] text-[#E8EAED] transition-colors hover:border-[#3B82F6] md:hidden"
+          className="relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-sm border border-[#292D33] bg-[#111317] text-[#E8EAED] transition-all hover:-translate-y-0.5 hover:border-[#3B82F6] hover:shadow-[0_10px_24px_-4px_rgba(59,130,246,0.35)] md:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -238,7 +273,7 @@ export const Navbar: React.FC = () => {
                 >
                   <Link
                     to="/"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={handleGoHome}
                     className="block font-display text-2xl font-medium tracking-[0.12em] text-[#E8EAED]"
                   >
                     Home
@@ -264,7 +299,7 @@ export const Navbar: React.FC = () => {
                         key={v.path}
                         to={v.path}
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center justify-between rounded-sm border border-[#292D33]/70 bg-[#111317] px-4 py-3 text-sm text-[#E8EAED]"
+                        className="flex items-center justify-between rounded-sm border border-[#292D33]/70 bg-[#111317] px-4 py-3 text-sm text-[#E8EAED] transition-all hover:-translate-y-0.5 hover:border-[#3B82F6]"
                       >
                         <span className="font-display tracking-[0.15em]">{v.name}</span>
                         <span className="font-mono text-xs text-[#3B82F6]">{v.spec}</span>
@@ -338,13 +373,20 @@ interface NavLinkItemProps {
   label: string;
   to: string;
   active: boolean;
+  onClick?: (e: React.MouseEvent) => void;
 }
 
-const NavLinkItem: React.FC<NavLinkItemProps> = ({ label, to, active }) => {
+const NavLinkItem: React.FC<NavLinkItemProps> = ({
+  label,
+  to,
+  active,
+  onClick,
+}) => {
   return (
     <Link
       to={to}
-      className={`group relative py-2 text-xs font-medium uppercase tracking-[0.2em] transition-colors ${
+      onClick={onClick}
+      className={`group relative py-2 text-xs font-medium uppercase tracking-[0.2em] transition-all duration-300 hover:-translate-y-0.5 hover:drop-shadow-[0_4px_12px_rgba(59,130,246,0.35)] ${
         active ? 'text-[#E8EAED]' : 'text-[#9CA3AF] hover:text-[#E8EAED]'
       }`}
     >

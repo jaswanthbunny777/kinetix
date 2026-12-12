@@ -168,21 +168,22 @@ export const VehicleGallery: React.FC<VehicleGalleryProps> = ({
             <motion.button
               key={item.id}
               type="button"
-              whileHover={prefersReduced ? undefined : { y: -2 }}
+              whileHover={prefersReduced ? undefined : { y: -6, scale: 1.05 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
               onClick={() => selectIndex(idx)}
               aria-label={`Select gallery image ${idx + 1}: ${item.caption}`}
               aria-pressed={isActive}
               className={`group relative aspect-[16/10] overflow-hidden rounded-sm border transition-all duration-300 ${
                 isActive
-                  ? 'border-[#3B82F6] ring-1 ring-[#3B82F6]/40'
-                  : 'border-[#292D33] opacity-65 hover:opacity-100 hover:border-[#9CA3AF]/50'
+                  ? 'border-[#3B82F6] ring-1 ring-[#3B82F6]/40 shadow-[0_12px_28px_-6px_rgba(59,130,246,0.35)]'
+                  : 'border-[#292D33] opacity-70 hover:opacity-100 hover:border-[#3B82F6] hover:shadow-[0_18px_36px_-8px_rgba(0,0,0,0.92),0_0_24px_-6px_rgba(59,130,246,0.3)]'
               }`}
             >
               <SafeImage
                 src={item.src}
                 alt={item.alt}
                 loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
             </motion.button>
           );
@@ -209,7 +210,7 @@ export const VehicleGallery: React.FC<VehicleGalleryProps> = ({
               animate="visible"
               exit="exit"
               onClick={(e) => e.stopPropagation()}
-              className="relative flex w-full max-w-6xl flex-col overflow-hidden rounded-sm border border-[#292D33] bg-[#111317] shadow-2xl"
+              className="relative flex w-full max-w-6xl flex-col overflow-hidden rounded-sm border border-[#292D33] bg-[#111317] shadow-[0_38px_90px_-15px_rgba(0,0,0,0.98),0_0_55px_-12px_rgba(59,130,246,0.34)]"
             >
               <div className="flex items-center justify-between border-b border-[#292D33] px-5 py-3.5">
                 <div className="flex items-center gap-3">
